@@ -7,7 +7,7 @@ from urllib.parse import quote
 RAIZ = Path(__file__).resolve().parent.parent
 SITE = "https://neidicred.com.br/"
 MAPA = "https://maps.app.goo.gl/8YCXU3nrsQveVsVv7"
-MENU = [("honda", "Motos Honda"), ("carros", "Carros"), ("casas", "Imóveis"), ("emprestimo", "Consignado")]
+MENU = [("honda", "Motos Honda"), ("carros", "Carros"), ("casas", "Imóveis"), ("emprestimo", "Empréstimo")]
 ZAP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.05 4.94A9.77 9.77 0 0 0 12.09 2C6.65 2 2.2 6.42 2.2 11.88c0 1.74.46 3.44 1.33 4.94L2 22l5.32-1.39a9.9 9.9 0 0 0 4.77 1.22h.01c5.44 0 9.9-4.42 9.9-9.88a9.8 9.8 0 0 0-2.95-7.01Zm-6.95 15.22h-.01a8.22 8.22 0 0 1-4.19-1.15l-.3-.17-3.16.83.84-3.07-.19-.31a8.16 8.16 0 0 1-1.27-4.39c0-4.53 3.72-8.22 8.28-8.22a8.19 8.19 0 0 1 5.85 2.42 8.12 8.12 0 0 1 2.43 5.79c0 4.53-3.72 8.22-8.28 8.22Zm4.51-6.15c-.25-.12-1.47-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.24-.65.8-.8.96-.15.16-.29.18-.54.06-.25-.12-1.05-.38-2-1.22-.74-.66-1.23-1.47-1.38-1.72-.15-.24-.01-.37.11-.49.11-.11.25-.29.37-.43.12-.14.16-.24.25-.39.08-.16.04-.29-.02-.41-.06-.12-.56-1.34-.77-1.83-.2-.48-.41-.41-.56-.42h-.48c-.16 0-.41.06-.63.29-.22.24-.84.82-.84 2s.87 2.32.99 2.48c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>'
 
 # Falas originais dos clientes.
@@ -64,22 +64,38 @@ def entregas(_=""):
 MOTOS = ["Pop 110", "Biz 125 ES", "Biz 125 EX", "Elite 125", "CG 160 Start", "CG 160 Fan", "CG 160 Titan", "Bros 160 ABS", "Bros 160 CBS", "XRE 190", "XRE 190 ADV", "XRE 300", "XRE 300 ADV", "Tornado 300", "CB 300F Twister CBS", "CB 300F Twister ABS", "PCX", "PCX ABS", "ADV", "CRF 250F", "TRX 420", "CB 500F", "CB 500X", "CB 650R", "CBR 650R", "NC 750X", "CB 1000R", "CRF 1100L Africa Twin"]
 
 
+# Formas de pagamento por tipo de compra; a mensagem de cada uma é montada em js/site.js.
+FORMAS = {
+    "moto": [("consorcio", "Consórcio"), ("financiamento", "Financiamento"), ("avista", "À vista"), ("cartao", "Cartão de crédito")],
+    "carro": [("consorcio", "Consórcio"), ("financiamento", "Financiamento"), ("garantia", "Usar meu veículo como garantia")],
+    "imovel": [("consorcio", "Consórcio"), ("financiamento", "Financiamento"), ("garantia", "Usar meu imóvel como garantia")],
+}
+
+
+def formas(tipo, visivel):
+    ops = "".join(f'<label><input type="radio" name="forma-{tipo}" value="{v}"{" checked" if v == "consorcio" else ""}><span>{t}</span></label>' for v, t in FORMAS[tipo])
+    return f'<fieldset data-formas="{tipo}"{"" if visivel else " hidden"}><legend>Como você prefere?</legend><div class="ops">{ops}</div></fieldset>'
+
+
 def pedido(tipo):
+    tipos = list(FORMAS) if tipo == "todos" else [tipo]
     escolha = ""
     if tipo == "todos":
         ops = "".join(f'<label><input type="radio" name="tipo" value="{v}"{" checked" if v == "moto" else ""}><span>{t}</span></label>' for v, t in (("moto", "Moto"), ("carro", "Carro"), ("imovel", "Imóvel")))
         escolha = f'<fieldset><legend>O que você quer comprar?</legend><div class="ops">{ops}</div></fieldset>'
         tipo = "moto"
+    blocos = "".join(formas(t, t == tipo) for t in tipos)
     motos = "".join(f"<option>{m}</option>" for m in MOTOS)
     return f"""<section class="sim-sec" id="simulacao"><div class="cx">
 <h2>Peça sua <span class="az">simulação</span></h2>
-<p class="sub">Diga o que você quer e a equipe responde no WhatsApp com a parcela atual.</p>
+<p class="sub">Diga o que você quer e a equipe responde no WhatsApp com os valores atuais.</p>
 <div class="sim" data-tipo="{tipo}">
 <form autocomplete="off">
 {escolha}
+{blocos}
 <div data-campo="moto"{"" if tipo == "moto" else " hidden"}><label class="rot" for="modelo">Qual moto?</label><select id="modelo" name="modelo"><option value="">Escolha o modelo</option>{motos}<option value="outro">Outro modelo</option></select></div>
 <div data-campo="outro" hidden><label class="rot" for="outro">Qual modelo?</label><input type="text" id="outro" name="outro" maxlength="60" placeholder="Digite o modelo"></div>
-<div data-campo="carta"{"" if tipo != "moto" else " hidden"}><label class="rot" for="valor">Qual o valor da carta?</label><div class="rs"><span aria-hidden="true">R$</span><input type="text" id="valor" name="valor" inputmode="numeric" placeholder="{'200.000' if tipo == 'imovel' else '60.000'}"></div></div>
+<div data-campo="carta"{"" if tipo != "moto" else " hidden"}><label class="rot" for="valor" data-rotulo>Qual o valor da carta?</label><div class="rs"><span aria-hidden="true">R$</span><input type="text" id="valor" name="valor" inputmode="numeric" placeholder="{'200.000' if tipo == 'imovel' else '60.000'}"></div></div>
 </form>
 <div class="res"><p class="rot">Sua mensagem</p><p class="balao" data-texto aria-live="polite"></p>
 <a class="bt bt-zap" data-zap href="{zap('Olá! Vim pelo site e quero uma simulação.')}">{ZAP_SVG}Pedir no WhatsApp</a></div>

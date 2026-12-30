@@ -12,28 +12,53 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sim) iniciarPedido(sim);
 });
 
-// Monta a mensagem do WhatsApp com o modelo da moto ou o valor da carta.
+// Monta a mensagem do WhatsApp com o que a pessoa quer, como quer pagar e o modelo ou valor.
 function iniciarPedido(raiz) {
     const form = raiz.querySelector('form');
     const campo = (nome) => raiz.querySelector(`[data-campo="${nome}"]`);
-    const artigo = { carro: 'consórcio de carro', imovel: 'consórcio de imóvel' };
+    const BENS = {
+        carro: { nome: 'carro', garantia: 'veículo', exemplo: '60.000' },
+        imovel: { nome: 'imóvel', garantia: 'imóvel', exemplo: '200.000' },
+    };
+
+    function mensagemMoto(forma, modelo) {
+        const moto = modelo ? `a Honda ${modelo}` : 'uma Honda 0 km';
+        if (forma === 'avista') return `quero comprar ${moto} à vista`;
+        if (forma === 'cartao') return `quero comprar ${moto} parcelando no cartão de crédito`;
+        return `quero uma simulação de ${forma === 'financiamento' ? 'financiamento' : 'consórcio'} para ${moto}`;
+    }
+
+    function mensagemCarta(forma, bem, valor) {
+        const quanto = valor && `R$ ${valor}`;
+        if (forma === 'garantia') return `quero uma simulação de crédito com meu ${bem.garantia} como garantia${quanto && `, no valor de ${quanto}`}`;
+        if (forma === 'financiamento') return `quero uma simulação de financiamento de ${bem.nome}${quanto && ` no valor de ${quanto}`}`;
+        return `quero uma simulação de consórcio de ${bem.nome}${quanto && ` com carta de ${quanto}`}`;
+    }
 
     function mostrar() {
-        const tipo = new FormData(form).get('tipo') || raiz.dataset.tipo;
+        const dados = new FormData(form);
+        const tipo = dados.get('tipo') || raiz.dataset.tipo;
+        const forma = dados.get(`forma-${tipo}`);
         const moto = tipo === 'moto';
         const outro = moto && form.modelo.value === 'outro';
+        raiz.querySelectorAll('[data-formas]').forEach((f) => { f.hidden = f.dataset.formas !== tipo; });
         campo('moto').hidden = !moto;
         campo('outro').hidden = !outro;
         campo('carta').hidden = moto;
-        form.valor.placeholder = tipo === 'imovel' ? '200.000' : '60.000';
 
-        let texto;
+        let pedido;
         if (moto) {
-            const modelo = outro ? form.outro.value.trim() : form.modelo.value;
-            texto = `Olá! Vim pelo site e quero uma simulação de consórcio Honda${modelo ? ` para a ${modelo}` : ''}.`;
+            pedido = mensagemMoto(forma, outro ? form.outro.value.trim() : form.modelo.value);
         } else {
-            texto = `Olá! Vim pelo site e quero uma simulação de ${artigo[tipo]}${form.valor.value ? ` com carta de R$ ${form.valor.value}` : ''}.`;
+            const bem = BENS[tipo];
+            form.valor.placeholder = bem.exemplo;
+            raiz.querySelector('[data-rotulo]').textContent = {
+                garantia: 'De quanto você precisa?',
+                financiamento: `Qual o valor do ${bem.nome}?`,
+            }[forma] || 'Qual o valor da carta?';
+            pedido = mensagemCarta(forma, bem, form.valor.value);
         }
+        const texto = `Olá! Vim pelo site e ${pedido}.`;
         raiz.querySelector('[data-texto]').textContent = texto;
         raiz.querySelector('[data-zap]').href = 'https://wa.me/5563984152652?text=' + encodeURIComponent(texto);
     }
