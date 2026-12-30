@@ -644,10 +644,16 @@ a:focus {
       margin-top: 25px;
     }
 
-    button {
+    a {
       @include hero_btn($primary2, $white, 10px, 60px);
+      text-align: center;
+      text-decoration: none;
       text-transform: uppercase;
       font-weight: bold;
+
+      &:hover {
+        background-color: $white;
+      }
     }
   }
 
