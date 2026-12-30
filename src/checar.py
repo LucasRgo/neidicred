@@ -18,7 +18,7 @@ for p in RAIZ.glob("*.html"):
     for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
         if re.match(r"https?:", ref):
             continue
-        arquivo, _, ancora = ref.partition("#")
+        arquivo, _, ancora = ref.lstrip("/").partition("#")
         alvo = RAIZ / (arquivo or p.name)
         if not alvo.is_file():
             erros.append(f"{p.name}: não existe {ref}")

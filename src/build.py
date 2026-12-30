@@ -140,5 +140,8 @@ def pagina(arq):
 
 
 for arq in sorted((RAIZ / "src/paginas").glob("*.html")):
-    (RAIZ / arq.name).write_text(pagina(arq), encoding="utf-8")
+    html = pagina(arq)
+    if arq.stem == "404":  # aparece em qualquer caminho, então os links partem da raiz
+        html = re.sub(r'(href|src)="(?!https?:|#|/)', r'\1="/', html).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
+    (RAIZ / arq.name).write_text(html, encoding="utf-8")
     print("ok", arq.name)

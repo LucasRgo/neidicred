@@ -27,7 +27,7 @@ h1, h2, h3, .cond { font-stretch: 72%; font-weight: 750; text-transform: upperca
 h1 { font-size: clamp(3.6rem, 8.6vw, 8rem); line-height: .88; letter-spacing: -.012em; }
 h2 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); letter-spacing: -.005em; }
 h3 { font-size: 1.5rem; line-height: 1.05; }
-.az { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-block: .1em .04em; margin-block: -.1em -.04em; }
+.az { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-block: .2em .04em; margin-block: -.2em -.04em; }
 h1 .az, h2 .az { display: block; }
 p { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--luz); outline-offset: 3px; border-radius: .3rem; }
