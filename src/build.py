@@ -49,11 +49,6 @@ RASTROS = ('<svg class="rastros" viewBox="0 0 1440 800" preserveAspectRatio="xMi
     '<g stroke="url(#r)"><path pathLength="1" d="M-40 640C330 830 900 800 1500 420" stroke-width="10" opacity=".5" filter="url(#b)"/><path pathLength="1" d="M-40 640C330 830 900 800 1500 420" stroke-width="2"/><path pathLength="1" d="M-40 690C380 850 980 800 1500 500" stroke-width="1.200" opacity=".7"/><path pathLength="1" d="M620 -20C900 130 1220 150 1500 40" stroke-width="1.200" opacity=".55"/><path pathLength="1" d="M700 -30C960 90 1240 110 1500 -10" stroke-width="6" opacity=".25" filter="url(#b)"/></g></svg>')
 
 
-def moto(_=""):
-    return ('<figure class="moto" data-giro="50"><img src="img/giro/00.webp" alt="Honda Biz 125 branca" width="840" height="900" fetchpriority="high" draggable="false">'
-            "<figcaption><b>Biz 125 2027</b>, direto da nossa loja</figcaption></figure>")
-
-
 def faixa(_=""):
     itens = "".join(f'<li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">{ICONES[i]}</svg>{t}</li>' for i, t in (("moto", "Motos"), ("carro", "Veículos"), ("casa", "Imóveis"), ("agro", "Agronegócio"), ("credito", "Empréstimos")))
     return f'<section class="faixa" aria-label="O que fazemos"><ul class="cx">{itens}</ul></section>'
@@ -66,28 +61,29 @@ def entregas(_=""):
             f'<div class="trilho" tabindex="0" role="region" aria-label="Fotos de entregas">{fotos}</div></section>')
 
 
-def simulador(tipo):
+MOTOS = ["Pop 110", "Biz 125 ES", "Biz 125 EX", "Elite 125", "CG 160 Start", "CG 160 Fan", "CG 160 Titan", "Bros 160 ABS", "Bros 160 CBS", "XRE 190", "XRE 190 ADV", "XRE 300", "XRE 300 ADV", "Tornado 300", "CB 300F Twister CBS", "CB 300F Twister ABS", "PCX", "PCX ABS", "ADV", "CRF 250F", "TRX 420", "CB 500F", "CB 500X", "CB 650R", "CBR 650R", "NC 750X", "CB 1000R", "CRF 1100L Africa Twin"]
+
+
+def pedido(tipo):
     escolha = ""
     if tipo == "todos":
         ops = "".join(f'<label><input type="radio" name="tipo" value="{v}"{" checked" if v == "moto" else ""}><span>{t}</span></label>' for v, t in (("moto", "Moto"), ("carro", "Carro"), ("imovel", "Imóvel")))
         escolha = f'<fieldset><legend>O que você quer comprar?</legend><div class="ops">{ops}</div></fieldset>'
-    return f"""<section class="sim-sec" id="simulador"><div class="cx">
-<h2>Simule agora, <span class="az">sem cadastro</span></h2>
-<p class="sub">Escolha o prazo e teste um lance. O resultado vai pronto para o WhatsApp.</p>
-<div class="sim" data-tipo="{'moto' if tipo == 'todos' else tipo}">
+        tipo = "moto"
+    motos = "".join(f"<option>{m}</option>" for m in MOTOS)
+    return f"""<section class="sim-sec" id="simulacao"><div class="cx">
+<h2>Peça sua <span class="az">simulação</span></h2>
+<p class="sub">Diga o que você quer e a equipe responde no WhatsApp com a parcela atual.</p>
+<div class="sim" data-tipo="{tipo}">
 <form autocomplete="off">
 {escolha}
-<fieldset data-grupo-plano hidden><legend>Tipo de plano</legend><div class="ops" data-planos></div><p class="dica">No embutido, parte da própria carta entra como lance e você recebe o restante em crédito.</p></fieldset>
-<div><label class="rot" for="bem" data-rotulo-bem>Qual moto?</label><select id="bem" name="bem"></select></div>
-<fieldset><legend>Em quantos meses?</legend><div class="ops" data-meses></div></fieldset>
-<div><label class="rot" for="lance">Quer dar um lance? (R$)</label><input type="text" id="lance" name="lance" inputmode="numeric" placeholder="Opcional, ex.: 3.000"></div>
-<fieldset data-grupo-uso hidden><legend>O lance serve para</legend><div class="ops"><label><input type="radio" name="uso" value="parcela" checked><span>Reduzir a parcela</span></label><label><input type="radio" name="uso" value="prazo"><span>Reduzir o prazo</span></label></div></fieldset>
+<div data-campo="moto"{"" if tipo == "moto" else " hidden"}><label class="rot" for="modelo">Qual moto?</label><select id="modelo" name="modelo"><option value="">Escolha o modelo</option>{motos}<option value="outro">Outro modelo</option></select></div>
+<div data-campo="outro" hidden><label class="rot" for="outro">Qual modelo?</label><input type="text" id="outro" name="outro" maxlength="60" placeholder="Digite o modelo"></div>
+<div data-campo="carta"{"" if tipo != "moto" else " hidden"}><label class="rot" for="valor">Qual o valor da carta?</label><div class="rs"><span aria-hidden="true">R$</span><input type="text" id="valor" name="valor" inputmode="numeric" placeholder="{'200.000' if tipo == 'imovel' else '60.000'}"></div></div>
 </form>
-<div class="res"><div aria-live="polite"><p class="rot">Sua parcela</p><p class="grande" data-parcela></p><p class="antes" data-antes></p><dl data-linhas></dl></div>
-<a class="bt bt-zap" data-zap href="{zap('Olá! Vim pelo site e quero uma simulação.')}">{ZAP_SVG}Enviar no WhatsApp</a>
-<p class="dica">Valores de referência. A equipe confirma a parcela atual e as regras do grupo.</p></div>
+<div class="res"><p class="rot">Sua mensagem</p><p class="balao" data-texto aria-live="polite"></p>
+<a class="bt bt-zap" data-zap href="{zap('Olá! Vim pelo site e quero uma simulação.')}">{ZAP_SVG}Pedir no WhatsApp</a></div>
 </div>
-<noscript><p class="sub">Para simular, chame a equipe no WhatsApp: (63) 98415-2652.</p></noscript>
 </div></section>"""
 
 
@@ -95,11 +91,10 @@ def pagina(arq):
     cab, corpo = arq.read_text(encoding="utf-8").split("\n---\n", 1)
     meta = dict(l.split(": ", 1) for l in cab.splitlines())
     nome, fala = arq.stem, meta["zap"]
-    acoes = {"simulador": simulador, "falas": falas, "entregas": entregas, "moto": moto, "faixa": faixa, "rastros": lambda _: RASTROS, "zap": zap, "botao": lambda a: botao(*a.split("|"))}
+    acoes = {"pedido": pedido, "falas": falas, "entregas": entregas, "faixa": faixa, "rastros": lambda _: RASTROS, "zap": zap, "botao": lambda a: botao(*a.split("|"))}
     corpo = re.sub(r"\{\{(\w+)(?::([^}]*))?\}\}", lambda m: acoes[m[1]](m[2] or ""), corpo)
     corpo = corpo.replace("[zap-svg]", ZAP_SVG)
     menu = "".join(f'<a href="{h}.html"{" aria-current=page" if h == nome else ""}>{t}</a>' for h, t in MENU)
-    scripts = '<script src="js/dados.js" defer></script>' if 'class="sim"' in corpo else ""
     url = SITE + ("" if nome == "index" else nome + ".html")
     return f"""<!DOCTYPE html>
 <!-- Gerado por src/build.py. Edite src/paginas/{nome}.html -->
@@ -120,7 +115,7 @@ def pagina(arq):
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
-{scripts}<script src="js/site.js"></script>
+<script src="js/site.js"></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
