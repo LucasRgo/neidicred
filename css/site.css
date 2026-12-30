@@ -236,11 +236,94 @@ footer a { display: inline-block; padding-block: .4rem; text-underline-offset: .
   .trilho figure { height: auto; width: 78vw; }
 }
 @media (max-width: 23rem) { .faixa ul { grid-template-columns: 1fr; } }
+
+/* ---------- animações (classe "anima" posta por site.js; ver js/anima.js) ---------- */
+@property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.raios { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; max-width: none; }
+.anima .rastros { display: none; }
+
+/* o raio do topo acompanha a leitura */
+.anima .topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform-origin: 0 50%; transform: scaleX(var(--rolagem, 0)); background: linear-gradient(90deg, transparent, #1766e6 40%, #5ea8ff 85%, #fff); box-shadow: 0 0 .9rem rgb(94 168 255 / .8); }
+
+/* abertura */
+.anima :is(.palco, .capa) { --px: 0; --py: 0; --sai: 0; }
+.anima .palco .cena { animation: anoitece 2.1s cubic-bezier(.3, 0, .2, 1) backwards; transform: translate(calc(var(--px) * -26px), calc(var(--py) * -16px + var(--sai) * 60px)) scale(calc(1.03 + var(--sai) * .16)); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.anima .capa > img { animation: anoitece 1.7s cubic-bezier(.3, 0, .2, 1) backwards; transform: scale(calc(1.02 + var(--sai) * .12)); transform-origin: 60% 60%; }
+.anima .palco .cx { transform: translateY(calc(var(--sai) * 70px)); }
+@keyframes anoitece { from { filter: brightness(.08) saturate(.4); scale: 1.08; } 35% { filter: brightness(.2) saturate(.6); } }
+.anima h1 .pal { display: inline-block; animation: sobe .8s cubic-bezier(.16, .9, .2, 1) calc(.2s + var(--i) * .11s) backwards; }
+@keyframes sobe { from { opacity: 0; transform: translateY(.55em) skewY(5deg); } }
+.anima h1 .az { animation: risca-texto 1s cubic-bezier(.5, 0, .1, 1) calc(.35s + var(--n, 2) * .11s) backwards, passa-luz 1.5s ease-out calc(1s + var(--n, 2) * .11s) backwards; }
+@keyframes risca-texto { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+.anima :is(.palco, .capa) :is(.sub, .acoes) { animation: chega .8s ease-out .95s backwards; }
+.anima :is(.palco, .capa) .acoes { animation-delay: 1.1s; }
+@keyframes chega { from { opacity: 0; transform: translateY(1rem); } }
+
+/* a luz atravessa os títulos */
+.anima .az { background: linear-gradient(105deg, transparent 42%, #fff 50%, transparent 58%) 130% 0 / 260% 100% no-repeat, var(--grad); -webkit-background-clip: text; background-clip: text; }
+@keyframes passa-luz { from { background-position: 130% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
+.anima h2.viu .az, .anima .anos.viu { animation: passa-luz 1.6s ease-out .15s; }
+.anima h2 { transition: clip-path .9s cubic-bezier(.3, 0, .1, 1), transform .9s cubic-bezier(.16, .9, .2, 1); }
+.anima h2:not(.viu) { clip-path: inset(-10% 100% -10% 0); transform: translateX(-1.5rem); }
+.anima h2.viu { clip-path: inset(-10% -5% -10% 0); }
+
+/* ícones desenhados */
+.anima .faixa .ico * { stroke-dasharray: 60; stroke-dashoffset: 60; }
+.anima .faixa .viu .ico * { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s ease-out; }
+.anima .faixa li:nth-child(2) .ico * { transition-delay: .12s; }
+.anima .faixa li:nth-child(3) .ico * { transition-delay: .24s; }
+.anima .faixa li:nth-child(4) .ico * { transition-delay: .36s; }
+.anima .faixa li:nth-child(5) .ico * { transition-delay: .48s; }
+
+/* luz que corre na borda do pedido */
+.sim { position: relative; }
+.anima .sim::before { content: ""; position: absolute; inset: 0; z-index: 2; padding: 2px; border-radius: inherit; pointer-events: none; opacity: 0; background: conic-gradient(from var(--giro), transparent 0 68%, #1766e6 80%, #a5d0ff 94%, #fff 97%, transparent); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.anima .sim.viu::before { animation: contorna 2.2s cubic-bezier(.4, 0, .3, 1); }
+@keyframes contorna { 0% { --giro: 0deg; opacity: 0; } 12%, 78% { opacity: 1; } 100% { --giro: 400deg; opacity: 0; } }
+
+/* botões */
+.anima .bt { position: relative; overflow: clip; }
+.anima :is(.bt-az, .bt-zap)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .45) 50%, transparent 65%); transform: translateX(-110%); }
+.anima :is(.bt-az, .bt-zap):hover::after { transform: translateX(110%); transition: transform .7s ease-out; }
+.anima .bt:active { transform: scale(.97); }
+
+/* serviços */
+.anima .serv a { --v: 0; --rx: 0deg; --ry: 0deg; transform: perspective(70rem) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .35s ease-out; }
+.anima .serv img { height: 118%; inset: -9% 0 auto; transform: translateY(calc(var(--v) * -7%)); transition: scale .7s cubic-bezier(.2, .7, .2, 1); }
+.anima .serv a:hover img { transform: translateY(calc(var(--v) * -7%)); scale: 1.05; }
+.anima .serv a:hover::after { border-color: transparent; box-shadow: none; padding: 2px; border: 0; background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), #fff, #5ea8ff 25%, rgb(23 102 230 / .25) 75%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.serv .txt::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .4s; background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 50%), rgb(94 168 255 / .3), transparent 70%); }
+.anima .serv a:hover .txt::before { opacity: 1; }
+
+/* entregas presas na tela, andando de lado */
+.entregas.presa { padding: 0; }
+.presa .fixo { position: sticky; top: 0; height: 100vh; padding-top: 4.75rem; display: flex; flex-direction: column; justify-content: center; }
+.presa .trilho { overflow: hidden; scroll-snap-type: none; margin-top: 2rem; padding-bottom: 0; }
+.presa .trilho figure { height: min(33rem, calc(100vh - 21rem)); }
+.presa h2 { font-size: clamp(2.6rem, 4.6vw, 4rem); }
+.presa .trilho img { width: 116%; max-width: none; transform: translateX(calc(var(--p, 0) * -13.7%)); }
+.presa .fixo::after { content: ""; margin: 1.75rem var(--gx) 0; height: 2px; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #1766e6, #5ea8ff 80%, #fff); box-shadow: 0 0 .9rem rgb(94 168 255 / .8); }
+
+/* passos acendem em ordem */
+.anima .passos li::after { width: 100%; transform-origin: 0 50%; transform: scaleX(0); transition: transform 1s cubic-bezier(.4, 0, .1, 1); }
+.anima .passos li.viu::after { transform: none; }
+.anima .passos li::before { filter: grayscale(1) brightness(.45); transition: filter .7s .35s; }
+.anima .passos li.viu::before { filter: drop-shadow(0 0 1.2rem rgb(63 146 255 / .6)); }
+@media (min-width: 52.01rem) {
+  .anima .passos li:nth-child(2)::after { transition-delay: .7s; } .anima .passos li:nth-child(2)::before { transition-delay: 1.05s; }
+  .anima .passos li:nth-child(3)::after { transition-delay: 1.4s; } .anima .passos li:nth-child(3)::before { transition-delay: 1.75s; }
+}
+.anima .falas img { transition: clip-path 1s cubic-bezier(.3, 0, .1, 1); clip-path: inset(0 round var(--raio)); }
+.anima .falas figure:not(.viu) img { clip-path: inset(100% 0 0 0 round var(--raio)); }
+
 @media (prefers-reduced-motion: no-preference) {
-  .rastros path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: risca 2.4s cubic-bezier(.3, .1, .1, 1) .15s forwards; }
-  .rastros path:nth-child(even) { animation-delay: .45s; }
-  .palco .cena { animation: acende 1.4s ease-out backwards; }
-  @keyframes risca { to { stroke-dashoffset: 0; } }
-  @keyframes acende { from { opacity: 0;  } }
+  /* troca de página: a próxima entra num corte diagonal */
+  @view-transition { navigation: auto; }
+  .topo { view-transition-name: topo; }
+  ::view-transition { background: #030b22; }
+  ::view-transition-old(root) { animation: apaga .35s ease-in both; }
+  ::view-transition-new(root) { animation: corta .65s cubic-bezier(.6, 0, .1, 1) both; mix-blend-mode: normal; }
+  @keyframes apaga { to { filter: brightness(.25); transform: translateX(-2%); } }
+  @keyframes corta { from { clip-path: polygon(100% 0, 130% 0, 130% 100%, 125% 100%); } to { clip-path: polygon(-30% 0, 130% 0, 130% 100%, 0 100%); } }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

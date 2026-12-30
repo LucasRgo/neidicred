@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 RAIZ = Path(__file__).resolve().parent.parent
-SITE = "https://lucasrgo.github.io/neidicred/"
+SITE = "https://neidicred.com.br/"
 MAPA = "https://maps.app.goo.gl/8YCXU3nrsQveVsVv7"
 MENU = [("honda", "Motos Honda"), ("carros", "Carros"), ("casas", "Imóveis"), ("emprestimo", "Consignado")]
 ZAP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.05 4.94A9.77 9.77 0 0 0 12.09 2C6.65 2 2.2 6.42 2.2 11.88c0 1.74.46 3.44 1.33 4.94L2 22l5.32-1.39a9.9 9.9 0 0 0 4.77 1.22h.01c5.44 0 9.9-4.42 9.9-9.88a9.8 9.8 0 0 0-2.95-7.01Zm-6.95 15.22h-.01a8.22 8.22 0 0 1-4.19-1.15l-.3-.17-3.16.83.84-3.07-.19-.31a8.16 8.16 0 0 1-1.27-4.39c0-4.53 3.72-8.22 8.28-8.22a8.19 8.19 0 0 1 5.85 2.42 8.12 8.12 0 0 1 2.43 5.79c0 4.53-3.72 8.22-8.28 8.22Zm4.51-6.15c-.25-.12-1.47-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.24-.65.8-.8.96-.15.16-.29.18-.54.06-.25-.12-1.05-.38-2-1.22-.74-.66-1.23-1.47-1.38-1.72-.15-.24-.01-.37.11-.49.11-.11.25-.29.37-.43.12-.14.16-.24.25-.39.08-.16.04-.29-.02-.41-.06-.12-.56-1.34-.77-1.83-.2-.48-.41-.41-.56-.42h-.48c-.16 0-.41.06-.63.29-.22.24-.84.82-.84 2s.87 2.32.99 2.48c.12.16 1.71 2.61 4.14 3.66.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>'
@@ -57,8 +57,8 @@ def faixa(_=""):
 def entregas(_=""):
     fotos = "".join(f'<figure><img src="img/cliente-{a}.webp" alt="{n} recebendo a moto na Neidi Cred" width="900" height="1100" loading="lazy"><figcaption><b>{n}</b><span>{d}</span></figcaption></figure>' for a, n, d in ENTREGAS)
     seta = lambda r, d: f'<button type="button" aria-label="{r}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg></button>'
-    return (f'<section class="entregas"><div class="cx cab"><h2>Mais uma <span class="az">chave entregue</span></h2><div class="setas">{seta("Fotos anteriores", "M15 5l-7 7 7 7")}{seta("Próximas fotos", "M9 5l7 7-7 7")}</div></div>'
-            f'<div class="trilho" tabindex="0" role="region" aria-label="Fotos de entregas">{fotos}</div></section>')
+    return (f'<section class="entregas"><div class="fixo"><div class="cx cab"><h2>Mais uma <span class="az">chave entregue</span></h2><div class="setas">{seta("Fotos anteriores", "M15 5l-7 7 7 7")}{seta("Próximas fotos", "M9 5l7 7-7 7")}</div></div>'
+            f'<div class="trilho" tabindex="0" role="region" aria-label="Fotos de entregas">{fotos}</div></div></section>')
 
 
 MOTOS = ["Pop 110", "Biz 125 ES", "Biz 125 EX", "Elite 125", "CG 160 Start", "CG 160 Fan", "CG 160 Titan", "Bros 160 ABS", "Bros 160 CBS", "XRE 190", "XRE 190 ADV", "XRE 300", "XRE 300 ADV", "Tornado 300", "CB 300F Twister CBS", "CB 300F Twister ABS", "PCX", "PCX ABS", "ADV", "CRF 250F", "TRX 420", "CB 500F", "CB 500X", "CB 650R", "CBR 650R", "NC 750X", "CB 1000R", "CRF 1100L Africa Twin"]
@@ -116,6 +116,7 @@ def pagina(arq):
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 <script src="js/site.js"></script>
+<script src="js/anima.js" onerror="document.documentElement.classList.remove('anima')"></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
