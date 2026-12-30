@@ -10,6 +10,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const sim = document.querySelector('.sim');
     if (sim) iniciarPedido(sim);
+
+    // O botão flutuante sai da frente enquanto houver botões de ação na tela.
+    const fixo = document.querySelector('.zap-fixo');
+    const naTela = new Set();
+    const olho = new IntersectionObserver((lista) => {
+        lista.forEach((e) => naTela[e.isIntersecting ? 'add' : 'delete'](e.target));
+        fixo.classList.toggle('oculto', naTela.size > 0);
+    });
+    document.querySelectorAll('.acoes, .res .bt').forEach((el) => olho.observe(el));
 });
 
 // Monta a mensagem do WhatsApp com o que a pessoa quer, como quer pagar e o modelo ou valor.
