@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Gera as páginas do site a partir de src/paginas. Uso: python3 src/build.py"""
+import html as texto_html
+import json
 import re
 from pathlib import Path
 from urllib.parse import quote
@@ -103,6 +105,36 @@ def pedido(tipo):
 </div></section>"""
 
 
+def endereco(nome):
+    """O endereço público, sem .html: é nele que o Cloudflare responde sem redirecionar."""
+    return SITE + ("" if nome == "index" else nome)
+
+
+SERVICOS = {"honda": "Consórcio e financiamento de motos Honda", "carros": "Consórcio e financiamento de carros", "casas": "Consórcio e financiamento de imóveis", "emprestimo": "Empréstimo consignado"}
+
+
+def dados(nome, meta, corpo):
+    """Dados estruturados (schema.org). Só repete o que já está escrito no site."""
+    empresa = {
+        "@type": "FinancialService", "@id": SITE + "#empresa", "name": "Neidi Cred", "url": SITE,
+        "description": "Consórcios, financiamentos e empréstimos em Palmeirópolis, Tocantins.",
+        "logo": SITE + "img/apple-touch-icon.png", "image": [SITE + "img/og.jpg", SITE + "img/equipe.webp"],
+        "telephone": "+55 63 98415-2652", "foundingDate": "2006", "founder": {"@type": "Person", "name": "Neidiana"},
+        "address": {"@type": "PostalAddress", "streetAddress": "Av. Castelo Branco, 486, Centro", "addressLocality": "Palmeirópolis", "addressRegion": "TO", "postalCode": "77365-000", "addressCountry": "BR"},
+        "hasMap": MAPA, "sameAs": ["https://www.instagram.com/neidicred/"],
+        "areaServed": [{"@type": "City", "name": "Palmeirópolis"}, {"@type": "State", "name": "Tocantins"}],
+        "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": t, "url": endereco(n)}} for n, t in SERVICOS.items()],
+    }
+    grafo = [empresa, {"@type": "WebSite", "@id": SITE + "#site", "name": "Neidi Cred", "url": SITE, "inLanguage": "pt-BR", "publisher": {"@id": SITE + "#empresa"}}]
+    if nome in SERVICOS:
+        grafo.append({"@type": "Service", "name": SERVICOS[nome], "description": meta["descricao"], "url": endereco(nome), "provider": {"@id": SITE + "#empresa"}, "areaServed": {"@type": "City", "name": "Palmeirópolis"}})
+        grafo.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Início", "item": SITE}, {"@type": "ListItem", "position": 2, "name": dict(MENU)[nome], "item": endereco(nome)}]})
+    duvidas = re.findall(r"<summary>(.*?)</summary><p>(.*?)</p>", corpo)
+    if duvidas:
+        grafo.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": texto_html.unescape(p), "acceptedAnswer": {"@type": "Answer", "text": texto_html.unescape(r)}} for p, r in duvidas]})
+    return json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def pagina(arq):
     cab, corpo = arq.read_text(encoding="utf-8").split("\n---\n", 1)
     meta = dict(l.split(": ", 1) for l in cab.splitlines())
@@ -111,7 +143,7 @@ def pagina(arq):
     corpo = re.sub(r"\{\{(\w+)(?::([^}]*))?\}\}", lambda m: acoes[m[1]](m[2] or ""), corpo)
     corpo = corpo.replace("[zap-svg]", ZAP_SVG)
     menu = "".join(f'<a href="{h}.html"{" aria-current=page" if h == nome else ""}>{t}</a>' for h, t in MENU)
-    url = SITE + ("" if nome == "index" else nome + ".html")
+    url = endereco(nome)
     return f"""<!DOCTYPE html>
 <!-- Gerado por src/build.py. Edite src/paginas/{nome}.html -->
 <html lang="pt-BR">
@@ -120,13 +152,17 @@ def pagina(arq):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{meta['titulo']}</title>
 <meta name="description" content="{meta['descricao']}">
+<link rel="canonical" href="{url}">
 <meta name="theme-color" content="#030b22">
+<meta property="og:site_name" content="Neidi Cred">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="{meta['titulo']}">
 <meta property="og:description" content="{meta['descricao']}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE}img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{dados(nome, meta, corpo)}</script>
 <link rel="icon" href="img/favicon-32x32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -155,9 +191,16 @@ def pagina(arq):
 """
 
 
-for arq in sorted((RAIZ / "src/paginas").glob("*.html")):
+paginas = sorted((RAIZ / "src/paginas").glob("*.html"))
+for arq in paginas:
     html = pagina(arq)
+    # Os links entre páginas vão direto ao endereço final, sem passar pelo redirecionamento do .html.
+    html = re.sub(r'href="(\w+)\.html(#\w+)?"', lambda m: f'href="{"/" if m[1] == "index" else m[1]}{m[2] or ""}"', html)
     if arq.stem == "404":  # aparece em qualquer caminho, então os links partem da raiz
-        html = re.sub(r'(href|src)="(?!https?:|#|/)', r'\1="/', html).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
+        html = re.sub(r'(href|src)="(?!https?:|#|/)', r'\1="/', html)
+        html = re.sub(r'<link rel="canonical".*\n|<script type="application/ld\+json">.*\n', "", html).replace("<title>", '<meta name="robots" content="noindex">\n<title>', 1)
     (RAIZ / arq.name).write_text(html, encoding="utf-8")
     print("ok", arq.name)
+
+urls = "".join(f"<url><loc>{endereco(n)}</loc></url>\n" for n in ["index", *(h for h, _ in MENU)])
+(RAIZ / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
