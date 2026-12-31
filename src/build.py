@@ -39,7 +39,10 @@ def falas(nomes):
     return f'<section class="claro"><div class="cx"><h2>Quem já é cliente conta</h2><div class="falas">{itens}</div></div></section>'
 
 
-ENTREGAS = [("walter", "Walter", "novembro de 2026"), ("marinalva", "Marinalva", "novembro de 2026"), ("jucerlandio", "Jucerlandio", "novembro de 2026"), ("ana-laura", "Ana Laura", "setembro de 2026"), ("renaldo", "Renaldo", "novembro de 2026"), ("doralina", "Doralina", "novembro de 2026"), ("nathalia", "Nathalia", "setembro de 2026"), ("fabio-junior", "Fábio Júnior", "novembro de 2026"), ("ronald", "Ronald", "setembro de 2026")]
+# (arquivo, cliente, data). As da Neidiana vêm primeiro e são maioria, a pedido do dev. Sem nome confirmado, a foto fica sem legenda.
+ENTREGAS = [("cliente-marinalva", "Marinalva", "novembro de 2026"), ("cliente-walter", "Walter", "novembro de 2026"), ("cliente-doralina", "Doralina", "novembro de 2026"), ("entrega-neide-1", "", ""), ("cliente-jucerlandio", "Jucerlandio", "novembro de 2026"),
+            ("cliente-fabio-junior", "Fábio Júnior", "novembro de 2026"), ("entrega-neide-2", "", ""), ("cliente-ana-laura", "Ana Laura", "setembro de 2026"), ("entrega-neide-3", "", ""), ("cliente-renaldo", "Renaldo", "novembro de 2026"),
+            ("entrega-neide-4", "", ""), ("cliente-nathalia", "Nathalia", "setembro de 2026"), ("entrega-neide-5", "", ""), ("cliente-ronald", "Ronald", "setembro de 2026"), ("entrega-neide-6", "", "")]
 ICONES = {
     "moto": '<circle cx="5" cy="16.5" r="3"/><circle cx="19" cy="16.5" r="3"/><path d="M5 16.5 8.5 11H15l4 5.5M8 16.5h5l3-5.5-1.6-4H12M8.5 11 7 9H4.5"/>',
     "carro": '<path d="M3 16v-3.5l2-1 2-4.5h9l3 4.5 2 1V16h-2M8.5 16h7M3 16h1.5M7 11.500h11"/><circle cx="6.500" cy="16.500" r="1.900"/><circle cx="17.500" cy="16.500" r="1.900"/>',
@@ -57,7 +60,9 @@ def faixa(_=""):
 
 
 def entregas(_=""):
-    fotos = "".join(f'<figure><img src="img/cliente-{a}.webp" alt="{n} recebendo a moto na Neidi Cred" width="900" height="1100" loading="lazy"><figcaption><b>{n}</b><span>{d}</span></figcaption></figure>' for a, n, d in ENTREGAS)
+    fotos = "".join(
+        f'<figure><img src="img/{a}.webp" alt="{n or "Cliente"} recebendo a moto na Neidi Cred" width="900" height="1100" loading="lazy"{' style="object-position:50% 0"' if a == "entrega-neide-5" else ""}>'
+        + (f"<figcaption><b>{n}</b><span>{d}</span></figcaption>" if n else "") + "</figure>" for a, n, d in ENTREGAS)
     seta = lambda r, d: f'<button type="button" aria-label="{r}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{d}"/></svg></button>'
     return (f'<section class="entregas"><div class="fixo"><div class="cx cab"><h2>Mais uma <span class="az">chave entregue</span></h2><div class="setas">{seta("Fotos anteriores", "M15 5l-7 7 7 7")}{seta("Próximas fotos", "M9 5l7 7-7 7")}</div></div>'
             f'<div class="trilho" tabindex="0" role="region" aria-label="Fotos de entregas">{fotos}</div></div></section>')
@@ -120,7 +125,7 @@ def dados(nome, meta, corpo):
         "description": "Consórcios, financiamentos e empréstimos em Palmeirópolis, Tocantins.",
         "logo": SITE + "img/apple-touch-icon.png", "image": [SITE + "img/og.jpg", SITE + "img/equipe.webp"],
         "telephone": "+55 63 98415-2652", "foundingDate": "2006", "founder": {"@type": "Person", "name": "Neidiana"},
-        "address": {"@type": "PostalAddress", "streetAddress": "Av. Castelo Branco, 486, Centro", "addressLocality": "Palmeirópolis", "addressRegion": "TO", "postalCode": "77365-000", "addressCountry": "BR"},
+        "address": {"@type": "PostalAddress", "streetAddress": "Av. das Palmeiras, 178, Centro", "addressLocality": "Palmeirópolis", "addressRegion": "TO", "postalCode": "77365-000", "addressCountry": "BR"},
         "hasMap": MAPA, "sameAs": ["https://www.instagram.com/neidicred/"],
         "areaServed": [{"@type": "City", "name": "Palmeirópolis"}, {"@type": "State", "name": "Tocantins"}],
         "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": t, "url": endereco(n)}} for n, t in SERVICOS.items()],
@@ -182,7 +187,7 @@ def pagina(arq):
 </main>
 <section class="fim" id="contato"><div class="cx">
 <div><h2>{meta['chamada']}</h2><p class="sub">Conte o que você quer comprar e quanto cabe no seu mês. A resposta vem direto da nossa equipe.</p><div class="acoes">{botao('Chamar no WhatsApp', fala)}</div></div>
-<address><b>(63) 98415-2652</b>Av. Castelo Branco, 486, Centro<br>Palmeirópolis, TO, 77365-000<br><a href="{MAPA}">Ver no mapa</a></address>
+<address><b>(63) 98415-2652</b>Av. das Palmeiras, 178, Centro<br>Palmeirópolis, TO, 77365-000<br><a href="{MAPA}">Ver no mapa</a></address>
 </div></section>
 <footer><div class="cx"><span>© 2026 Neidi Cred. Site por <a href="https://lucasrgoveia.com.br/">Lucas R Goveia</a></span><nav aria-label="Rodapé"><a href="index.html#sobre">Sobre nós</a><a href="https://www.instagram.com/neidicred/">Instagram</a></nav></div></footer>
 <a class="zap-fixo" href="{zap(fala)}" aria-label="Chamar no WhatsApp">{ZAP_SVG}</a>
