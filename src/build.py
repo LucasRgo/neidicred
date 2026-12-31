@@ -168,7 +168,9 @@ def pagina(arq):
 <meta property="og:image" content="{SITE}img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{dados(nome, meta, corpo)}</script>
-<link rel="icon" href="img/favicon-32x32.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="img/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
